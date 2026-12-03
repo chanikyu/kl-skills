@@ -34,7 +34,7 @@ Claude Code 에서 입력한다.
 새 세션의 첫 줄은 이렇게 나와야 한다.
 
 ```
-KL-SKILLS GATES v<version> — loaded, 12 rules enforced
+KL-SKILLS GATES v<version> — loaded, 14 rules enforced
 ```
 
 배너(= 첫 줄에 뜨는 안내 문구)가 없으면 훅이 돌지 않는 것이다. `/plugin` 을 열어 `kl-skills` 가 켜져 있는지 확인한다.

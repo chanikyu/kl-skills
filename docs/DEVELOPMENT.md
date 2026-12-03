@@ -156,9 +156,13 @@ skills/
 hooks/
   hooks.json         which gate runs on which event
   run.sh · run.ps1   launchers: the Python gate if present, else the Rust binary
-  py/                Python gates and shared modules (_transcript · _work_files · _hook_output · _checklist)
+  py/                Python gates and shared modules (_transcript · _work_files · _hook_output · _checklist ·
+                     _rules (phrase lists and the session state) · _shell (a Bash command as the commands it runs) ·
+                     _reply_rules (answer rules answer-check runs))
   data/              skill-match word lists: skill-match-generic.txt (too common to count) · skill-match-skip.txt ·
-                     machine-prompt-starts.txt (prompts that are notifications, not instructions: the three message gates skip them)
+                     machine-prompt-starts.txt (prompts that are notifications, not instructions: the message gates skip them) ·
+                     rule-phrases.tsv (word lists of the rule gates) · tool-guard.tsv (commands tool-guard asks about) ·
+                     prompt-rules.tsv (the rules prompt-rules attaches, one per trigger)
 crates/kl-gate/      the Rust gate
 bin/                 five prebuilt binaries — CI fills it
 version-files.txt    other files that carry the version
@@ -191,4 +195,7 @@ tests/
   selftest-terms.sh            a word the field does not use is caught, in text, .pptx and .docx
   selftest-publish-wiki.sh     wiki pages become Wiki-tab pages: links without .md, full addresses outside
   selftest-bash-offload.sh     long Bash output goes to a file; short output, exit codes and risky commands untouched
+  selftest-tool-guard.sh       unrequested commits and deploys ask, git add -A and code files in code-reply mode are refused, ordinary commands stay silent
+  selftest-prompt-rules.sh     rules attach to the words that call for them, a push-back replays earlier messages, the state tool-guard reads
+  selftest-reply-rules.sh      answer rules from the mistake log: language, yes or no first, put-off work, found items, code in reply, unverified done, asked again
 ```

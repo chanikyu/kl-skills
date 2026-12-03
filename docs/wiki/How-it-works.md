@@ -4,7 +4,7 @@
 
 # How it works
 
-<img src="../../assets/turn-flow.png" alt="One turn: the session starts, a message comes in, files are written, Bash runs, the answer ends. Each moment runs its hook gates." width="100%" />
+<img src="../../assets/turn-flow.png" alt="One turn: the session starts, a message comes in, a tool is about to run, files are written, Bash runs, the answer ends. Each moment runs its hook gates." width="100%" />
 
 ## Skills, hook gates and the wiki
 
@@ -25,6 +25,8 @@
 | A message comes in | `wiki-recall` | Attaches related wiki pages | — |
 | A message comes in | `skill-match` | Names the skill this message is for | — |
 | A message comes in | `checklist-start` | Says where to write this instruction's checklist | — |
+| A message comes in | `prompt-rules` | Attaches your own rules the message's words call for (`hooks/data/prompt-rules.tsv`); replays your earlier messages when you push back | — |
+| A tool is about to run | `tool-guard` | Asks before unrequested commits, pushes, deploys and irreversible commands; refuses `git add -A`, code files when code was asked for in the reply, and repeated questions (`hooks/data/tool-guard.tsv`) | asks or refuses the call |
 | A file is written | `wiki-index-check` | Flags a wiki page missing from the index | — |
 | A file is written | `wiki-graph` | Redraws the wiki graph | — |
 | A file is written | `prose-check` | Flags hard-to-read spots in wiki pages | — |
@@ -32,7 +34,7 @@
 | A file is written | `plan-drift` | Checks a plan's frame and drift | — |
 | Bash runs | `after-bash` | Catches wiki edits and commits made in the shell | — |
 | The answer ends | `wiki-sync` | Brings the graph up to date, however pages were edited | — |
-| The answer ends | `answer-check` | Checks the answer: re-asks, the work report, length, prose, field terms | once |
+| The answer ends | `answer-check` | Checks the answer: re-asks, the work report, length, prose, field terms, the reply language, yes or no first, work put off without asking, unverified "done" | once |
 | The answer ends | `checklist-check` | Checks that every checklist item is done | once |
 
 ## When an answer is sent back

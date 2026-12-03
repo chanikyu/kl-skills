@@ -23,12 +23,12 @@ Claude Code 在对话结束后会忘记学到的东西，在长对话里也会�
 
 kl-skills 把 Claude 学到的东西记在 wiki 里，并在之后的对话中调出来。要遵守的规则放进钩子，每一轮都会检查。
 
-<img src="../../assets/turn-flow.png" alt="一轮对话：会话开始、收到消息、写入文件、运行 Bash、回答结束。每个时刻都会运行对应的钩子检查。" width="100%" />
+<img src="../../assets/turn-flow.png" alt="一轮对话：会话开始、收到消息、工具即将运行、写入文件、运行 Bash、回答结束。每个时刻都会运行对应的钩子检查。" width="100%" />
 
 | 包含 | 数量 | 作用 |
 | --- | --: | --- |
 | 技能 | 10 | wiki、通俗回答、代码规则、清单、规划、调试、文献调研 |
-| 钩子检查 | 12 | 技能提示、清单、回答检查、wiki 维护、文字与代码检查 |
+| 钩子检查 | 14 | 技能提示、清单、回答检查、wiki 维护、文字与代码检查 |
 
 <br />
 
@@ -42,7 +42,7 @@ kl-skills 把 Claude 学到的东西记在 wiki 里，并在之后的对话中�
 重启会话后，第一行应显示：
 
 ```
-KL-SKILLS GATES v<version> — loaded, 12 rules enforced
+KL-SKILLS GATES v<version> — loaded, 14 rules enforced
 ```
 
 > [!IMPORTANT]
@@ -86,6 +86,8 @@ KL-SKILLS GATES v<version> — loaded, 12 rules enforced
 | 收到消息时 | `wiki-recall` | 附上相关的 wiki 页面 |
 | 收到消息时 | `skill-match` | 指出这条消息该用哪个技能 |
 | 收到消息时 | `checklist-start` | 说明这条指令的清单写在哪里 |
+| 收到消息时 | `prompt-rules` | 附上消息里的词触发的你自己的规则；你批评上一个回答时，原样重放你之前的消息 |
+| 工具即将运行时 | `tool-guard` | 你没要求的提交、推送、部署和难以撤销的命令会先问你；拒绝 `git add -A`、你要在回答里看代码时写代码文件、以及重复问已回答问题的提问窗口 |
 | 写入文件时 | `wiki-index-check` | 提示不在目录里的 wiki 页面 |
 | 写入文件时 | `wiki-graph` | 重绘 wiki 图谱 |
 | 写入文件时 | `prose-check` | 提示 wiki 页面中难读的地方 |
@@ -102,6 +104,7 @@ KL-SKILLS GATES v<version> — loaded, 12 rules enforced
 
 ## 更新记录
 
+- **0.26** — 把纠正变成钩子：`tool-guard` 对你没要求的提交、推送、部署和难以撤销的命令先询问，并拒绝 `git add -A` 以及你要在回答里看代码时写代码文件；`prompt-rules` 附上消息触发的你自己的规则；`answer-check` 退回写给韩语用户的英文回答、不先答是或否的回答、未经询问就推迟的工作
 - **0.25** — 回答里的金额：回答报出金额并询问是否继续，却没说明这笔钱是否真的会被收取时，`answer-check` 会拦下（`data/charge-words.txt`）
 - **0.24** — 更多语言、只看新名称：`code-check` 也读 TypeScript、Rust、Swift、Go 等（`data/languages.json`），只指出上次提交中没有的名称；`task-checklist` 遇到两种理解时先问，每一项后面写 `→ 确认：`
 - **0.23** — 领域术语：`answer-check` 会在回答和幻灯片中找出该领域不用的词（`data/domain-terms.tsv`）

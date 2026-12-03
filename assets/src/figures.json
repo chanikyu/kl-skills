@@ -40,13 +40,14 @@
     "restart": "# restart the session"
   },
   "turn_flow": {
-    "title": "One turn, five moments",
+    "title": "One turn, six moments",
     "subtitle": "Each moment runs its hook gates. Two of them can send the answer back, once a turn.",
     "legend_gate": "hook gate",
     "legend_back": "can send the answer back once",
     "stages": [
       {"event": "SessionStart", "label": "Session starts", "detail": "SessionStart"},
       {"event": "UserPromptSubmit", "label": "Message in", "detail": "UserPromptSubmit"},
+      {"event": "PreToolUse", "label": "Before a tool", "detail": "PreToolUse"},
       {"event": "PostToolUse", "matcher": "Write|Edit|MultiEdit", "label": "File written", "detail": "PostToolUse · Write, Edit"},
       {"event": "PostToolUse", "matcher": "Bash", "label": "Bash runs", "detail": "PostToolUse · Bash"},
       {"event": "Stop", "label": "Answer ends", "detail": "Stop"}

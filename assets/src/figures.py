@@ -187,11 +187,11 @@ def draw_hero(canvas, words, gates, skills):
 
 
 def draw_turn_flow(canvas, words, gates):
-    """Five numbered moments on a time axis, each with its gates stacked underneath as chips."""
+    """Numbered moments on a time axis (one per stage in figures.json), each with its gates stacked underneath as chips."""
     colors = canvas.color
     stages = words["stages"]
     columns = [stage_gates(gates, stage) for stage in stages]
-    chip_height, chip_gap, chip_width = 30, 10, 192
+    chip_height, chip_gap = 30, 10
     chips_top = 252
     tallest = max(len(names) for names in columns)
     legend_baseline = chips_top + tallest * (chip_height + chip_gap) + 30
@@ -204,6 +204,9 @@ def draw_turn_flow(canvas, words, gates):
     # 단계 사이 간격을 같게: 양 끝 단계의 중심은 카드 가장자리에서 120pt 안쪽
     step = (WIDTH - 2 * 120) / (len(stages) - 1)
     column_centres = [120 + index * step for index in range(len(stages))]
+    # 칸 폭은 단계 간격에서 정한다. 다섯 단계 땐 192pt 였고, 여섯 단계(2026-12-03 PreToolUse 추가)면 간격이 192pt 라
+    # 같은 폭이면 칩끼리 붙는다. 사이를 16pt 띄운다(가장 긴 이름 wiki-index-check 는 14pt 글자로 약 135pt).
+    chip_width = min(192, step - 16)
     axis_y = 150
     canvas.line([(column_centres[0] - 56, axis_y), (column_centres[-1] + 64, axis_y)], colors["rule"], 2,
                 end_arrow="Triangle")

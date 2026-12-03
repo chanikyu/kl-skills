@@ -16,6 +16,22 @@
         ]
       }
     ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit|AskUserQuestion|Agent|Task|Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" tool-guard",
+            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$env:CLAUDE_PLUGIN_ROOT\\hooks\\run.ps1\" tool-guard",
+            "timeout": 10,
+            "statusMessage": "Checking the tool call...",
+            "description": "Before a tool runs: ask the person before commits, pushes, releases and deploys the latest message did not ask for, and before irreversible commands (rm outside temp folders, git reset --hard, find -delete, killall); deny git add -A or a folder, code files written while the person asked for code in the reply, question windows that point at text above or repeat an answered question, and a third Codex review; note when a progress line to a Korean speaker was not in Korean. Rules and word lists in hooks/data/tool-guard.tsv and rule-phrases.tsv. Reads the session state prompt-rules writes, and only the tail of the transcript.",
+            "id": "pre-tool:tool-guard"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit|MultiEdit",
@@ -139,6 +155,15 @@
             "timeout": 20,
             "description": "Every message: keep the last instruction's checklist as <session>.prev.md, carry its open items to the top of the new list (~/.claude/checklists/<session>.md) and show them, then tell the model where to add this instruction's items.",
             "id": "prompt:checklist-start"
+          },
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" prompt-rules",
+            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$env:CLAUDE_PLUGIN_ROOT\\hooks\\run.ps1\" prompt-rules",
+            "timeout": 20,
+            "statusMessage": "Matching your rules...",
+            "description": "A message comes in: attach the person's rules its words call for (hooks/data/prompt-rules.tsv); when it scolds the last answer, replay the earlier messages word for word, and from the second time in a session ask to stop and report the cause first. Writes the session state tool-guard reads. Never blocks.",
+            "id": "prompt:prompt-rules"
           }
         ]
       }

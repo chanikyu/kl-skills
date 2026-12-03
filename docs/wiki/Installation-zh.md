@@ -31,7 +31,7 @@
 钩子在会话开始时加载，所以请重启 Claude Code。新会话的第一行应该是：
 
 ```
-KL-SKILLS GATES v<version> — loaded, 12 rules enforced
+KL-SKILLS GATES v<version> — loaded, 14 rules enforced
 ```
 
 看不到这行横幅，说明钩子没有在运行。打开 `/plugin`，确认 kl-skills 已启用。

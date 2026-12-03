@@ -31,7 +31,7 @@ La primera línea añade este repositorio como marketplace; la segunda instala e
 Los hooks se cargan cuando empieza una sesión, así que reinicia Claude Code. La primera línea de la nueva sesión debería decir:
 
 ```
-KL-SKILLS GATES v<version> — loaded, 12 rules enforced
+KL-SKILLS GATES v<version> — loaded, 14 rules enforced
 ```
 
 Si no aparece el banner, los hooks no se están ejecutando. Abre `/plugin` y comprueba que kl-skills está activado.

@@ -23,12 +23,12 @@ Claude Code 는 대화가 끝나면 알게 된 것을 잊고, 긴 대화에서�
 
 `kl-skills` 는 Claude 가 알게 된 것을 위키에 남겨 다음 대화에서 다시 꺼내 쓴다. 지킬 규칙은 훅에 걸어 턴마다 검사한다.
 
-<img src="../../assets/turn-flow.png" alt="한 턴: 세션 시작, 메시지 받음, 파일 쓰기, Bash 실행, 답 끝. 순간마다 그때의 훅 게이트가 돈다." width="100%" />
+<img src="../../assets/turn-flow.png" alt="한 턴: 세션 시작, 메시지 받음, 도구 실행 직전, 파일 쓰기, Bash 실행, 답 끝. 순간마다 그때의 훅 게이트가 돈다." width="100%" />
 
 | 들어 있는 것 | 개수 | 하는 일 |
 | --- | --: | --- |
 | 스킬 | 10개 | 위키, 쉬운 답변, 코드 규칙, 체크리스트, 기획, 디버깅, 문헌 조사 |
-| 훅 게이트 | 12개 | 스킬 연결, 체크리스트, 답 검사, 위키 관리, 글·코드 검사 |
+| 훅 게이트 | 14개 | 스킬 연결, 체크리스트, 답 검사, 위키 관리, 글·코드 검사 |
 
 <br />
 
@@ -42,7 +42,7 @@ Claude Code 는 대화가 끝나면 알게 된 것을 잊고, 긴 대화에서�
 세션을 다시 시작하면 첫 줄에 이것이 뜬다.
 
 ```
-KL-SKILLS GATES v<버전> — loaded, 12 rules enforced
+KL-SKILLS GATES v<버전> — loaded, 14 rules enforced
 ```
 
 > [!IMPORTANT]
@@ -83,6 +83,8 @@ KL-SKILLS GATES v<버전> — loaded, 12 rules enforced
 | 메시지 받음 | `wiki-recall` | 관련 위키 페이지를 붙인다 |
 | 메시지 받음 | `skill-match` | 이 메시지에 맞는 스킬 이름을 알려 준다 |
 | 메시지 받음 | `checklist-start` | 이번 지시의 체크리스트를 쓸 자리를 알려 준다 |
+| 메시지 받음 | `prompt-rules` | 메시지의 말에 걸린 내 규칙을 붙이고, 앞 답을 나무라면 앞선 내 메시지를 그대로 다시 보여 준다 |
+| 도구 실행 직전 | `tool-guard` | 시키지 않은 커밋·푸시·배포와 되돌리기 어려운 명령은 나에게 묻고, `git add -A`·답글로 달라던 코드의 파일 쓰기·이미 답한 질문을 다시 묻는 질문 창은 막는다 |
 | 파일 쓰기 | `wiki-index-check` | 위키 목차에 없는 페이지를 알린다 |
 | 파일 쓰기 | `wiki-graph` | 위키 그래프를 다시 그린다 |
 | 파일 쓰기 | `prose-check` | 위키 글에서 읽기 어려운 자리를 알린다 |
@@ -99,6 +101,7 @@ KL-SKILLS GATES v<버전> — loaded, 12 rules enforced
 
 ## 새 소식
 
+- **0.26** — 지적을 훅으로: `tool-guard` 는 시키지 않은 커밋·푸시·배포와 되돌리기 어려운 명령을 묻고, `git add -A` 와 답글로 달라던 코드의 파일 쓰기를 막는다. `prompt-rules` 는 메시지의 말에 걸린 내 규칙을 붙이고, `answer-check` 는 한국어 사용자에게 쓴 영어 답, 예/아니요 없이 시작한 답, 묻지 않고 미룬 일을 돌려보낸다
 - **0.25** — 답 속 금액: 금액을 들고 진행할지 묻는데 실제로 청구되는 돈인지 말이 없으면 `answer-check` 가 막는다(`data/charge-words.txt`)
 - **0.24** — 다른 언어와 새 이름만: `code-check` 가 TypeScript·Rust·Swift·Go 등도 읽고(`data/languages.json`) 마지막 커밋에 없던 이름만 짚는다. `task-checklist` 는 뜻이 둘로 읽히면 먼저 묻고 항목마다 `→ 확인:` 을 붙인다
 - **0.23** — 분야 용어: 답과 슬라이드에서 분야가 쓰지 않는 말을 `answer-check` 가 잡는다(`data/domain-terms.tsv`)

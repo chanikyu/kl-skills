@@ -34,7 +34,9 @@ import tempfile
 # 사람 메시지와 기계 글을 가르는 규칙은 hook-replay 스킬과 같이 쓴다.
 from _checklist import checklist_dir
 from _hook_output import read_payload, report_quietly
-from _transcript import read_turns, tool_calls_since_last_human
+from _reply_rules import reply_problems
+from _rules import read_state
+from _transcript import answered_questions, read_turns, tool_calls_since_last_human
 from _work_files import is_work_file
 
 PLUGIN_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -251,6 +253,22 @@ def run_on_answer(script, answer_text, make_args):
     return report if len(report.splitlines()) > 1 else ""
 
 
+def last_prompt(turns):
+    """마지막 사람 메시지. 없으면 빈 글."""
+    prompts = [text for role, text in turns if role == "user"]
+    return prompts[-1] if prompts else ""
+
+
+def turn_text(turns, answer_text):
+    """이번 턴(마지막 사람 메시지 뒤)의 답 글 전체. 도구 사이 안내도 들어간다. 마지막 답이 기록에 아직 없으면 붙인다."""
+    texts = []
+    for role, text in turns:
+        texts = [] if role == "user" else texts + ([text] if role == "assistant" else [])
+    if answer_text not in texts:
+        texts.append(answer_text)
+    return "\n".join(texts)
+
+
 def check_answer(answer_text):
     """답변 글을 natural-answering 검사기에 넘긴다. 경고 줄만 돌려준다."""
     return run_on_answer(CHECKER, answer_text, lambda path: ["--exit-zero", "--limit", "5", path])
@@ -323,6 +341,12 @@ def main():
                 "파일을 고친 턴이라 작업 보고 %d단계로 끝내야 한다(references/work-report.md).\n   "
                 % len(steps) + "\n   ".join(gaps)
                 + "\n   단계마다 한두 줄이면 된다 — 화면 하나 안에 담는다.")
+
+    # 사용자 실수 기록에서 온 답 규칙(언어·예/아니요·미룸·발견 항목·코드 답글·확인 없는 완료·다시 묻기)
+    problems.extend(reply_problems(answer_text, turn_text(turns, answer_text), last_prompt(turns),
+                                   read_state(event.get("session_id")), tool_calls, turns,
+                                   answered_questions(transcript) if transcript else [],
+                                   turn_changed_work(tool_calls)))
 
     line_count = len([line for line in answer_text.splitlines() if line.strip()])
     if line_count > MAX_ANSWER_LINES:

@@ -92,6 +92,11 @@ out="$("$PY" -c 'import json,sys; print(json.dumps({"session_id":"s1","prompt":s
   "$(printf '<agent-message from="a1">\n[Subagent hand-back] report\n</agent-message>')" \
   | sh "$REPO/hooks/run.sh" checklist-start 2>/dev/null)"
 [ -f "$LIST" ] && [ -z "$out" ] && ok "서브에이전트 보고로 시작하는 알림도 목록을 그대로 둔다" || bad "서브에이전트 보고에 목록을 치웠다: $out"
+printf -- '- [ ] 하던 일\n' > "$LIST"
+out="$("$PY" -c 'import json,sys; print(json.dumps({"session_id":"s1","prompt":sys.argv[1]}))' \
+  "$(printf 'Another Claude session sent a message: <teammate-message teammate_id="reviewer">\n3번 근거가 틀렸다\n</teammate-message>')" \
+  | sh "$REPO/hooks/run.sh" checklist-start 2>/dev/null)"
+[ -f "$LIST" ] && [ -z "$out" ] && ok "다른 세션이 보낸 메시지도 목록을 그대로 둔다" || bad "다른 세션 메시지에 목록을 치웠다: $out"
 rm -f "$LIST"
 
 # --- 답이 끝날 때: 목록이 없으면 한 번 막는다

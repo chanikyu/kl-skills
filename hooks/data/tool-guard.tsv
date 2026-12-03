@@ -1,0 +1,24 @@
+# tool-guard 가 Bash 명령에서 잡는 것. 한 줄에 "종류<TAB>이름<TAB>명령 정규식<TAB>네 번째 칸".
+# 명령 정규식은 명령 하나(낱말을 빈칸 하나로 이은 글)의 첫머리부터 맞춘다. git 앞의 긴 꼴은 전역 옵션(-C 경로 등)만
+# 건너뛰게 한 것이다 — "git log --grep commit" 을 커밋으로 읽지 않게. 대소문자는 가리지 않는다.
+#
+# ship — 밖으로 내보내는 일. 마지막 사람 메시지에 네 번째 칸의 말이 없으면 사용자에게 묻는다(ask).
+#        2026-11-18 "배포를 왜 하는데???": 사용자가 말하지 않았는데 기능을 마칠 때마다 판을 올렸다.
+# destructive — 되돌리기 어려운 일. 늘 사용자에게 묻는다(ask). 네 번째 칸은 묻는 창에 보일 까닭이다.
+#        사용자 규칙: rm·덮어쓰기·git reset --hard 같은 일은 대상·영향·복원 가능 여부를 먼저 알리고 승인을 받는다.
+# rm-safe — 지워도 다시 생기는 것. rm 의 대상이 모두 이것이거나 임시 폴더 안이면 묻지 않는다.
+
+ship	커밋	git( (-C|-c|--git-dir|--work-tree|--namespace) \S+| --[\w-]+(=\S+)?)* commit\b	커밋|commit|올려|푸시|push|배포|릴리스|release|ship|\bpr\b|피알
+ship	푸시	git( (-C|-c|--git-dir|--work-tree|--namespace) \S+| --[\w-]+(=\S+)?)* push\b	푸시|push|올려|배포|deploy|릴리스|release|ship|\bpr\b|피알|원격
+ship	PR 만들기·합치기	gh pr (create|merge)\b	\bpr\b|피알|풀\s*리퀘|pull request|머지|merge|올려|배포|ship
+ship	릴리스	gh release (create|upload|edit)\b	릴리스|release|배포|출시|올려|ship
+ship	패키지 배포	(npm|pnpm|yarn) publish\b|cargo publish\b|twine upload\b|poetry publish\b|uv publish\b|gem push\b	배포|publish|릴리스|release|출시|올려|ship
+ship	서버 배포	(vercel|netlify|firebase|fly|flyctl|railway|wrangler|serverless|sls)( \S+)* (deploy|publish|--prod)\b|vercel --prod\b|docker push\b|kubectl apply\b	배포|deploy|릴리스|release|출시|올려|ship|publish
+ship	판 올리기 스크립트	(python3? )?\S*release\.(py|sh)( \S+)* (bump|ship|publish)\b	배포|deploy|릴리스|release|출시|판|버전|올려|ship|publish
+
+destructive	되돌리기 어려운 git	git( (-C|-c|--git-dir|--work-tree|--namespace) \S+| --[\w-]+(=\S+)?)* (reset --hard|clean -\S*f|checkout -- |checkout \.$|restore (?!--staged)|push (\S+ )*(-f|--force)|(?-i:branch -D)|stash (drop|clear))	커밋하지 않은 변경이나 기록이 사라질 수 있다
+destructive	찾아서 지우기	find .* (-delete|-exec rm)\b	찾은 파일을 모두 지운다
+destructive	다른 앱·프로세스 끄기	(killall|pkill)\b|kill -9\b|osascript .*\bquit\b	다른 앱이 꺼진다. 끄기 전 화면 상태(창이 보였는지)를 적고 끝나면 되돌린다
+destructive	디스크·데이터베이스 지우기	(dd|mkfs\S*|diskutil (erase\S*|zeroDisk|reformat))\b|(psql|mysql|mariadb|sqlite3|duckdb|supabase|mongosh?)\b.*\b(drop (table|database|schema)|truncate table|dropDatabase)\b	저장된 데이터가 사라진다
+
+rm-safe	지워도 다시 생기는 것	(^|/)(__pycache__|\.pytest_cache|\.mypy_cache|\.ruff_cache|\.DS_Store)$|\.pyc$	캐시라 다시 생긴다

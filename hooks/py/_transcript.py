@@ -6,6 +6,7 @@ would stop showing what the gate really does.
 """
 
 import json
+import os
 
 # 코덱스 기록(rollout JSONL)은 끝난 일을 event_msg → item_completed → item 으로 정리해 남긴다.
 # 사람 메시지(UserMessage), 답(AgentMessage), 명령(CommandExecution), 파일 변경(FileChange)이 다 있다.
@@ -128,6 +129,103 @@ def read_turns(transcript_path):
     except OSError:
         return []
     return turns
+
+
+def _lines(transcript_path, max_bytes=None):
+    """기록의 줄들. max_bytes 를 주면 끝에서 그만큼만 읽는다 — 첫 줄은 잘렸을 수 있어 버린다.
+
+    도구를 부를 때마다 도는 게이트는 기록 전체를 못 읽는다(2026-12-03 한 세션의 기록이 56 MB 였다).
+    """
+    try:
+        with open(transcript_path, "rb") as handle:
+            start = 0
+            if max_bytes:
+                handle.seek(0, os.SEEK_END)
+                start = max(0, handle.tell() - max_bytes)
+                handle.seek(start)
+            lines = handle.read().decode("utf-8", "replace").splitlines()
+    except (OSError, TypeError, ValueError):
+        return []
+    return lines[1:] if start else lines
+
+
+def _entries(transcript_path, max_bytes=None):
+    """기록의 (줄, JSON 객체) 목록. 깨진 줄과 객체가 아닌 줄은 건너뛴다. 기록이 없으면 빈 목록."""
+    found = []
+    for line in _lines(transcript_path, max_bytes):
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(entry, dict):
+            found.append((line, entry))
+    return found
+
+
+def answered_questions(transcript_path):
+    """질문 창(AskUserQuestion)으로 물어 사람이 답한 것 [(질문, 답)]. 거절·취소된 질문은 답이 없어 빠진다.
+
+    Claude Code 는 답을 그 줄의 toolUseResult.answers 에 {질문 글: 고른 답} 으로 적는다(2026-12-03 기록 확인).
+    """
+    pairs = []
+    for _, entry in _entries(transcript_path):
+        tool_result = entry.get("toolUseResult")
+        answers = tool_result.get("answers") if isinstance(tool_result, dict) else None
+        if isinstance(answers, dict):
+            pairs.extend((str(question), str(answer)) for question, answer in answers.items())
+    return pairs
+
+
+def turn_events(transcript_path, max_bytes=None):
+    """마지막 사람 메시지 뒤의 일들을 차례대로 [(종류, 값)]. 종류는 text·tool_use·tool_result 셋이다.
+
+    tool_use 의 값은 (이름, 입력), text 의 값은 답 글, tool_result 의 값은 None.
+    max_bytes 를 주면 기록 끝만 읽는다. 그 안에 사람 메시지가 없으면 읽은 만큼이 이번 턴이다.
+    """
+    events = []
+    for line, entry in _entries(transcript_path, max_bytes):
+        turn = classify_line(line)
+        # 사람 메시지가 나오면 새 턴이다. 앞 턴의 일은 버린다.
+        if turn and turn[0] == "user":
+            events = []
+            continue
+        message = entry.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        for block in content if isinstance(content, list) else []:
+            if not isinstance(block, dict):
+                continue
+            # 답 글은 assistant 것만 센다. user 자리의 글은 classify_line 이 이미 기계 글로 갈랐다.
+            if block.get("type") == "text" and message.get("role") == "assistant" and str(block.get("text", "")).strip():
+                events.append(("text", block["text"]))
+            elif block.get("type") == "tool_use":
+                tool_input = block.get("input")
+                events.append(("tool_use", (block.get("name", ""), tool_input if isinstance(tool_input, dict) else {})))
+            elif block.get("type") == "tool_result":
+                events.append(("tool_result", None))
+    return events
+
+
+def last_answer(transcript_path, max_bytes=None):
+    """기록에서 마지막 assistant 답 글. 없으면 빈 글. 사람 메시지가 막 들어왔을 때 부르면 그 앞 답이다."""
+    answer = ""
+    for line, _ in _entries(transcript_path, max_bytes):
+        turn = classify_line(line)
+        if turn and turn[0] == "assistant":
+            answer = turn[1]
+    return answer
+
+
+def all_tool_calls(transcript_path):
+    """세션 전체에서 부른 도구 [(이름, 입력)]."""
+    calls = []
+    for _, entry in _entries(transcript_path):
+        message = entry.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        for block in content if isinstance(content, list) else []:
+            if isinstance(block, dict) and block.get("type") == "tool_use":
+                tool_input = block.get("input")
+                calls.append((block.get("name", ""), tool_input if isinstance(tool_input, dict) else {}))
+    return calls
 
 
 def tool_calls_since_last_human(transcript_path):

@@ -30,7 +30,7 @@ Claude Code で次を実行する。
 フックはセッションの開始時に読み込まれるので、Claude Code を再起動する。新しいセッションの最初の行は次のようになるはずである。
 
 ```
-KL-SKILLS GATES v<version> — loaded, 12 rules enforced
+KL-SKILLS GATES v<version> — loaded, 14 rules enforced
 ```
 
 バナーが出なければ、フックは動いていない。`/plugin` を開き、kl-skills が有効になっているかを確かめる。

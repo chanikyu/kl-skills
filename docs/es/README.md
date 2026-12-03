@@ -23,12 +23,12 @@ Claude Code olvida lo que aprendió cuando termina una conversación, y en una c
 
 kl-skills guarda lo que Claude aprende en una wiki y lo recupera más tarde. Las reglas van en hooks que revisan cada turno.
 
-<img src="../../assets/turn-flow.png" alt="Un turno: empieza la sesión, llega un mensaje, se escriben archivos, se ejecuta Bash, termina la respuesta. En cada momento se ejecutan sus hook gates." width="100%" />
+<img src="../../assets/turn-flow.png" alt="Un turno: empieza la sesión, llega un mensaje, una herramienta va a ejecutarse, se escriben archivos, se ejecuta Bash, termina la respuesta. En cada momento se ejecutan sus hook gates." width="100%" />
 
 | Incluye | Cantidad | Qué hace |
 | --- | --: | --- |
 | Skills | 10 | Wiki, respuestas claras, reglas de código, listas de comprobación, planificación, depuración, investigación |
-| Hook gates | 12 | Elegir la skill, listas de comprobación, revisión de respuestas, mantenimiento de la wiki, revisión de textos y código |
+| Hook gates | 14 | Elegir la skill, listas de comprobación, revisión de respuestas, mantenimiento de la wiki, revisión de textos y código |
 
 <br />
 
@@ -42,7 +42,7 @@ kl-skills guarda lo que Claude aprende en una wiki y lo recupera más tarde. Las
 Reinicia la sesión. La primera línea debería decir:
 
 ```
-KL-SKILLS GATES v<version> — loaded, 12 rules enforced
+KL-SKILLS GATES v<version> — loaded, 14 rules enforced
 ```
 
 > [!IMPORTANT]
@@ -86,6 +86,8 @@ Una skill se carga cuando Claude juzga que la conversación encaja con su descri
 | Llega un mensaje | `wiki-recall` | Adjunta páginas relacionadas de la wiki |
 | Llega un mensaje | `skill-match` | Nombra la skill que corresponde a este mensaje |
 | Llega un mensaje | `checklist-start` | Dice dónde escribir la lista de comprobación de esta instrucción |
+| Llega un mensaje | `prompt-rules` | Adjunta tus propias reglas que piden las palabras del mensaje y, cuando reprochas la respuesta anterior, vuelve a mostrar tus mensajes anteriores tal cual |
+| Una herramienta va a ejecutarse | `tool-guard` | Te pregunta antes de commits, pushes y despliegues que no pediste y antes de comandos irreversibles; rechaza `git add -A`, escribir archivos de código cuando pediste el código en la respuesta y ventanas de pregunta que repiten una pregunta ya respondida |
 | Se escribe un archivo | `wiki-index-check` | Avisa de una página de la wiki que falta en el índice |
 | Se escribe un archivo | `wiki-graph` | Vuelve a dibujar el grafo de la wiki |
 | Se escribe un archivo | `prose-check` | Señala los puntos difíciles de leer en las páginas de la wiki |
@@ -102,6 +104,7 @@ Cuando un gate devuelve una respuesta, Claude Code muestra `Stop hook feedback:`
 
 ## Novedades
 
+- **0.26** — tus correcciones como hooks: `tool-guard` pregunta antes de commits, pushes y despliegues que no pediste y antes de comandos irreversibles, y rechaza `git add -A` y escribir archivos de código cuando pediste el código en la respuesta; `prompt-rules` adjunta tus reglas cuando un mensaje las pide; `answer-check` devuelve respuestas en inglés a quien escribe en coreano, preguntas de sí o no sin un sí o un no primero y trabajo aplazado sin preguntar
 - **0.25** — importes en las respuestas: `answer-check` frena una respuesta que pide seguir adelante con un coste sin decir si ese dinero se cobra de verdad (`data/charge-words.txt`)
 - **0.24** — más lenguajes y solo nombres nuevos: `code-check` también lee TypeScript, Rust, Swift, Go y más (`data/languages.json`) y solo señala nombres que no estaban en el último commit; `task-checklist` pregunta primero si algo se entiende de dos maneras y termina cada punto con `→ comprobar:`
 - **0.23** — términos del campo: `answer-check` señala palabras que el campo no usa, en respuestas y diapositivas (`data/domain-terms.tsv`)
