@@ -299,6 +299,17 @@ def check_terms(answer_text, paths):
                          lambda path: ["--exit-zero", "--limit", "8", "--answer", path] + paths)
 
 
+def is_json_document(text):
+    """답 전체가 JSON 객체·배열 하나인가. 앞뒤 빈칸만 허용한다 — 설명 글이나 ``` 울타리가 붙으면 아니다."""
+    stripped = text.strip()
+    if not stripped or stripped[0] not in "{[":
+        return False
+    try:
+        return isinstance(json.loads(stripped), (dict, list))
+    except ValueError:
+        return False
+
+
 def main():
     """답변을 검사하고, 처음 한 번만 막는다. 늘 0으로 끝난다(막는 것은 stdout 으로 알린다)."""
     raw_payload = read_payload()
@@ -319,6 +330,11 @@ def main():
     final = event.get("last_assistant_message")
     answer_text = final if isinstance(final, str) and final.strip() else (answers[-1] if answers else "")
     if not answer_text:
+        return 0
+    # 답 전체가 JSON 이면 사람이 읽는 글이 아니라, 부른 프로그램이 스키마로 검사하는 자료다.
+    # 글 검사는 따옴표 안을 지우고 보므로 칸 많은 JSON 은 '{ : , : ,' 기호만 남아 '긴 문장'으로 막혔다.
+    # Capitis 리뷰어 보고서가 '문장 1262자'로 막혀 AI 를 매번 두 번씩 불렀다(2026-12-07).
+    if is_json_document(answer_text):
         return 0
 
     problems = []

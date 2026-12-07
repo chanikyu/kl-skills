@@ -456,6 +456,36 @@ case "$out" in
   *'"decision": "block"'*long-sentence*) ok "코덱스가 기록 경로를 null 로 줘도 넘어온 답을 검사한다" ;;
   *) bad "기록 경로가 null 일 때 답을 검사하지 않았다: $out" ;;
 esac
+
+# --- 정해진 꼴(JSON) 답: 부른 프로그램이 스키마로 읽는 자료라 글 검사를 하지 않는다.
+#     Capitis 가 리뷰어 보고서 JSON(줄바꿈 없음)을 받을 때 '문장 1262자'로 막혀 AI 를 두 번씩 불렀다(2026-12-07).
+#     글 검사는 따옴표 안을 지우고 본다. 칸이 많은 JSON 은 값이 다 지워진 뒤 '{ : , : ,' 기호만
+#     남는데, 그 기호 줄이 한글 없는 180자 넘는 한 문장으로 잡혔다. 그래서 칸을 실제처럼 많이 둔다.
+JSON_OBJECT="$("$PY" -c 'import json; print(json.dumps({"q%d" % i: "근거 %d" % i for i in range(80)}, ensure_ascii=False, separators=(",", ":")))')"
+JSON_ARRAY="  $("$PY" -c 'import json; print(json.dumps([{"text": "지적 %d" % i, "severity": "minor"} for i in range(40)], ensure_ascii=False))')
+"
+for json_answer in "$JSON_OBJECT" "$JSON_ARRAY"; do
+  label="$(printf '%s' "$json_answer" | tr -d ' \n' | cut -c1)"
+  out="$(codex_stop "$TMP/codex-json.jsonl" "" "$json_answer" '"transcript_path": null' \
+         | sh "$REPO/hooks/run.sh" answer-check 2>/dev/null)"
+  case "$out" in
+    *'"decision": "block"'*) bad "답 전체가 JSON(${label}…)인데 글로 보고 막았다: $out" ;;
+    *) ok "답 전체가 JSON(${label}…)이면 글 검사를 건너뛴다" ;;
+  esac
+done
+# 설명이 붙거나 울타리(```)에 싼 JSON, JSON 처럼 시작만 하는 글은 사람에게 하는 답이라 그대로 검사한다
+FENCED="$LONG_ANSWER
+\`\`\`json
+$JSON_OBJECT
+\`\`\`"
+for prose_answer in "$FENCED" "{주의} $LONG_ANSWER"; do
+  out="$(codex_stop "$TMP/codex-prose.jsonl" "" "$prose_answer" '"transcript_path": null' \
+         | sh "$REPO/hooks/run.sh" answer-check 2>/dev/null)"
+  case "$out" in
+    *'"decision": "block"'*long-sentence*) ok "JSON 만이 아닌 답($(printf '%s' "$prose_answer" | head -n 1 | cut -c1-6)…)은 그대로 검사한다" ;;
+    *) bad "JSON 만이 아닌 답을 검사하지 않았다: $out" ;;
+  esac
+done
 unset LLM_WIKI_ROOT
 
 echo
