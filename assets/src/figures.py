@@ -5,7 +5,11 @@ VectorCraft does the drawing; this script only sends it commands over its local 
 server. Start an instance with the control server on and an automation root that holds
 --out, for example:
 
+    export VECTORCRAFT_CONTROL_TOKEN="$(openssl rand -hex 32)"
     VectorCraft --control 7991 --automation-read-root OUT --automation-write-root OUT
+
+VectorCraft (seen in 0.25.3) refuses a connection that does not send its token first. Both
+programs read the token from that variable, so it never appears in a command line.
 
 The gate names come from hooks/hooks.json and the skill names from skills/*/, so a figure
 redrawn after a change says what the repo says. The banner in the hero leaves out the version
@@ -27,6 +31,7 @@ CARD_RADIUS = 16
 PNG_SCALE_DEFAULT = 3         # pixels per point: 3600 px wide, sharp on high-density screens
 CAP_HEIGHT = 0.36             # Inter's capitals are about 0.72 em tall: a baseline this far below a centre line centres them
 SCRATCH_PAGE_HEIGHT = 1000    # pt; drawn on this, then the artboard is cut to the card's height
+TOKEN_ENV = "VECTORCRAFT_CONTROL_TOKEN"   # VectorCraft's own name for it (VectorCraft --help)
 
 
 class VectorCraft:
@@ -37,17 +42,22 @@ class VectorCraft:
         self.sock.settimeout(timeout)
         self.stream = self.sock.makefile("rwb")
         self.request_id = 0
+        if os.environ.get(TOKEN_ENV):
+            self.ask("auth", {"token": os.environ[TOKEN_ENV]}, "auth (%s)" % TOKEN_ENV)
 
-    def run(self, command, **params):
-        """Run one engine command and return what it made; an error stops the drawing."""
+    def ask(self, method, params, what):
+        """Send one request and return the reply; an error stops the drawing and names what failed."""
         self.request_id += 1
-        request = {"id": self.request_id, "method": "engine.execute",
-                   "params": {"command": command, "params": params}}
-        self.stream.write((json.dumps(request) + "\n").encode())
+        self.stream.write((json.dumps({"id": self.request_id, "method": method, "params": params}) + "\n").encode())
         self.stream.flush()
         reply = json.loads(self.stream.readline())
         if not reply.get("ok"):
-            raise RuntimeError("%s failed: %s" % (command, reply.get("error")))
+            raise RuntimeError("%s failed: %s" % (what, reply.get("error")))
+        return reply
+
+    def run(self, command, **params):
+        """Run one engine command and return what it made."""
+        reply = self.ask("engine.execute", {"command": command, "params": params}, command)
         made = reply.get("result") or {}
         if isinstance(made, dict) and made.get("warning"):
             print("warning (%s): %s" % (command, made["warning"]), file=sys.stderr)

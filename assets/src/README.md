@@ -25,8 +25,10 @@ VectorCraft 가 저장·내보내기를 한다. 그림을 손으로 고치지 �
 
 ```sh
 OUT="$(mktemp -d)"
+export VECTORCRAFT_CONTROL_TOKEN="$(openssl rand -hex 32)"           # 앱과 figures.py 가 같이 읽는 연결 암호
 /Applications/VectorCraft.app/Contents/MacOS/VectorCraft --control 7991 \
   --automation-read-root "$OUT" --automation-write-root "$OUT" &      # 그리는 동안만 켜 둔다
+until nc -z 127.0.0.1 7991; do sleep 1; done                         # 앱이 뜰 때까지 몇 초 기다린다
 python3 assets/src/figures.py --port 7991 --out "$OUT"               # --only hero 처럼 한 장만도 된다
 cp "$OUT"/*.png assets/ && cp "$OUT"/*.vectorcraft "$OUT"/*.svg "$OUT"/*.pdf assets/src/
 ```
