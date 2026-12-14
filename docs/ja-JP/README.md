@@ -27,7 +27,7 @@ kl-skills は Claude が学んだことを wiki に残し、後の会話で呼�
 
 | 含まれるもの | 数 | 内容 |
 | --- | --: | --- |
-| スキル | 10 | wiki、平易な回答、コードのルール、チェックリスト、企画、デバッグ、文献調査 |
+| スキル | 11 | wiki、平易な回答、コードのルール、個数の数え方、チェックリスト、企画、デバッグ、文献調査 |
 | フックゲート | 14 | スキルの案内、チェックリスト、回答の検査、wiki の手入れ、文章とコードの検査 |
 
 <br />
@@ -70,6 +70,7 @@ KL-SKILLS GATES v<version> — loaded, 14 rules enforced
 | [`natural-answering`](https://github.com/chanikyu/kl-skills/wiki/natural-answering-ja) | 用語、比較基準、結論への一歩を省かずに書く |
 | [`readable-code`](https://github.com/chanikyu/kl-skills/wiki/readable-code-ja) | 名前は中身を表し、コメントは理由を表す |
 | [`no-hardcoding`](https://github.com/chanikyu/kl-skills/wiki/no-hardcoding-ja) | リスト、パス、しきい値をコードに書き込まない |
+| [`count-by-command`](https://github.com/chanikyu/kl-skills/wiki/count-by-command-ja) | 個数はコマンドで数え、同じ質問には同じ数を答える |
 | [`task-checklist`](https://github.com/chanikyu/kl-skills/wiki/task-checklist-ja) | すべての指示をチェックリストにし、全項目が終わったときだけ完了する |
 | [`planner`](https://github.com/chanikyu/kl-skills/wiki/planner-ja) | 分野と期間に沿って計画し、計画から外れた作業を指摘する |
 | [`pipeline-debug`](https://github.com/chanikyu/kl-skills/wiki/pipeline-debug-ja) | 失敗した行ではなく、最初に誤った段階を見つける |
@@ -104,6 +105,7 @@ KL-SKILLS GATES v<version> — loaded, 14 rules enforced
 
 ## 新着
 
+- **0.27** — 個数はコマンドで: コマンドの出力・ファイル・あなたの言葉のどこにもない個数を回答に書くと、`answer-check` が差し戻す（`count-by-command`）
 - **0.26** — 指摘をフックに: `tool-guard` は頼んでいないコミット・プッシュ・デプロイと元に戻しにくいコマンドを確認し、`git add -A` と回答でほしいと言ったコードのファイル書き込みを止める。`prompt-rules` はメッセージの言葉に当てはまる自分のルールを添え、`answer-check` は韓国語の利用者への英語の回答、はい/いいえで始まらない回答、確認なしの先送りを差し戻す
 - **0.25** — 回答の中の金額: 金額を示して進めるか尋ねるのに、実際に請求されるお金かを書いていない回答を `answer-check` が止める（`data/charge-words.txt`）
 - **0.24** — 他の言語と新しい名前だけ: `code-check` が TypeScript・Rust・Swift・Go なども読み（`data/languages.json`）、直前のコミットになかった名前だけを指摘する。`task-checklist` は二通りに読める依頼を先に尋ね、各項目に `→ 確認:` を付ける

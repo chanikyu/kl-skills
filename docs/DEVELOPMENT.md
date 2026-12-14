@@ -153,6 +153,7 @@ skills/
                      domain-terms.tsv = wrong word → the field's word) · references/ (work report, document skeletons)
   research-to-wiki/  check_research.py · data/ (evidence and reading levels) · page template
   task-checklist/    the checklist procedure the checklist gates point to
+  count-by-command/  what to count with which command; enforced by answer-check (_counts.py)
 hooks/
   hooks.json         which gate runs on which event
   run.sh · run.ps1   launchers: the Python gate if present, else the Rust binary
@@ -167,7 +168,8 @@ crates/kl-gate/      the Rust gate
 bin/                 five prebuilt binaries — CI fills it
 version-files.txt    other files that carry the version
 scripts/ · results/  hook start-up benchmark and its results · publish_wiki.py (docs/wiki → the Wiki tab) ·
-                     token_replay.py (token savings estimated from past transcripts) · compact_recall_test.py
+                     token_replay.py (token savings estimated from past transcripts) · count_rule_replay.py
+                     (what the counting rule catches in past conversations) · compact_recall_test.py
                      (does an earlier compaction lose early details? two forked runs) and their results
 tests/
   selftest.sh                  the launcher picks the binary or the interpreter
@@ -198,4 +200,5 @@ tests/
   selftest-tool-guard.sh       unrequested commits and deploys ask, git add -A and code files in code-reply mode are refused, ordinary commands stay silent
   selftest-prompt-rules.sh     rules attach to the words that call for them, a push-back replays earlier messages, the state tool-guard reads
   selftest-reply-rules.sh      answer rules from the mistake log: language, yes or no first, put-off work, found items, code in reply, unverified done, asked again
+  selftest-count-by-command.sh a count from no command, file or message goes back; estimates and repeats do not
 ```

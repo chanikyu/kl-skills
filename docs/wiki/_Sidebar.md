@@ -18,6 +18,7 @@
 - [natural-answering](natural-answering.md)
 - [readable-code](readable-code.md)
 - [no-hardcoding](no-hardcoding.md)
+- [count-by-command](count-by-command.md)
 
 **Work**
 

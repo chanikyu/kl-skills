@@ -17,6 +17,8 @@ Two things are checked that the prose checker cannot see on its own:
   work-report        a turn that changed the user's files (or committed) must end
                      with the six-step work report, in order, read from the table
                      in references/work-report.md.
+  uncounted number   a count said for the first time that came out of no command,
+                     file or message of this turn (_counts.py).
 
 Blocking is capped by `stop_hook_active`, which Claude Code sets to true on the
 retry after a Stop hook blocked. Seeing it means "already blocked once" — report
@@ -33,6 +35,7 @@ import tempfile
 
 # 사람 메시지와 기계 글을 가르는 규칙은 hook-replay 스킬과 같이 쓴다.
 from _checklist import checklist_dir
+from _counts import count_problem
 from _hook_output import read_payload, report_quietly
 from _reply_rules import reply_problems
 from _rules import read_state
@@ -363,6 +366,11 @@ def main():
                                    read_state(event.get("session_id")), tool_calls, turns,
                                    answered_questions(transcript) if transcript else [],
                                    turn_changed_work(tool_calls)))
+
+    # 개수는 명령으로 센 값만 말한다(_counts.py). 기억·머릿속 덧셈으로 말한 수는 물을 때마다 달라진다.
+    uncounted = count_problem(answer_text, transcript)
+    if uncounted:
+        problems.append(uncounted)
 
     line_count = len([line for line in answer_text.splitlines() if line.strip()])
     if line_count > MAX_ANSWER_LINES:

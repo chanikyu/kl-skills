@@ -27,7 +27,7 @@ Claude Code 는 대화가 끝나면 알게 된 것을 잊고, 긴 대화에서�
 
 | 들어 있는 것 | 개수 | 하는 일 |
 | --- | --: | --- |
-| 스킬 | 10개 | 위키, 쉬운 답변, 코드 규칙, 체크리스트, 기획, 디버깅, 문헌 조사 |
+| 스킬 | 11개 | 위키, 쉬운 답변, 코드 규칙, 개수 세기, 체크리스트, 기획, 디버깅, 문헌 조사 |
 | 훅 게이트 | 14개 | 스킬 연결, 체크리스트, 답 검사, 위키 관리, 글·코드 검사 |
 
 <br />
@@ -67,6 +67,7 @@ KL-SKILLS GATES v<버전> — loaded, 14 rules enforced
 | [`natural-answering`](https://github.com/chanikyu/kl-skills/wiki/natural-answering-ko) | 용어·비교 기준·결론까지의 중간 단계를 생략하지 않게 쓴다 |
 | [`readable-code`](https://github.com/chanikyu/kl-skills/wiki/readable-code-ko) | 이름은 담긴 것대로, 주석에는 왜 그렇게 했는지 |
 | [`no-hardcoding`](https://github.com/chanikyu/kl-skills/wiki/no-hardcoding-ko) | 목록·경로·임계값을 코드에 박지 않는다 |
+| [`count-by-command`](https://github.com/chanikyu/kl-skills/wiki/count-by-command-ko) | 개수는 명령으로 세어, 같은 질문에 같은 값을 답한다 |
 | [`task-checklist`](https://github.com/chanikyu/kl-skills/wiki/task-checklist-ko) | 지시를 체크리스트로 쪼개고, 모든 항목이 끝나야 마친다 |
 | [`planner`](https://github.com/chanikyu/kl-skills/wiki/planner-ko) | 분야·기간에 맞춰 기획하고, 계획에서 벗어난 일을 알린다 |
 | [`pipeline-debug`](https://github.com/chanikyu/kl-skills/wiki/pipeline-debug-ko) | 에러가 난 줄이 아니라 처음 틀어진 단계를 찾는다 |
@@ -101,6 +102,7 @@ KL-SKILLS GATES v<버전> — loaded, 14 rules enforced
 
 ## 새 소식
 
+- **0.27** — 개수는 명령으로: 명령 출력·파일·사용자 말 어디에도 없는 개수를 답에 쓰면 `answer-check` 가 돌려보낸다(`count-by-command`)
 - **0.26** — 지적을 훅으로: `tool-guard` 는 시키지 않은 커밋·푸시·배포와 되돌리기 어려운 명령을 묻고, `git add -A` 와 답글로 달라던 코드의 파일 쓰기를 막는다. `prompt-rules` 는 메시지의 말에 걸린 내 규칙을 붙이고, `answer-check` 는 한국어 사용자에게 쓴 영어 답, 예/아니요 없이 시작한 답, 묻지 않고 미룬 일을 돌려보낸다
 - **0.25** — 답 속 금액: 금액을 들고 진행할지 묻는데 실제로 청구되는 돈인지 말이 없으면 `answer-check` 가 막는다(`data/charge-words.txt`)
 - **0.24** — 다른 언어와 새 이름만: `code-check` 가 TypeScript·Rust·Swift·Go 등도 읽고(`data/languages.json`) 마지막 커밋에 없던 이름만 짚는다. `task-checklist` 는 뜻이 둘로 읽히면 먼저 묻고 항목마다 `→ 확인:` 을 붙인다

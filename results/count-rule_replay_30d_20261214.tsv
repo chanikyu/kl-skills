@@ -1,0 +1,12 @@
+measured_on	2026-12-14
+days	30
+min_count	10
+conversations	130
+turns	1943
+count_claims	7812
+claims_not_in_their_turn	1708
+claims_not_in_their_session	51
+turns_sent_back	277
+count_questions	27
+count_questions_sent_back	8
+turns_sent_back_percent	14.3

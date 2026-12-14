@@ -31,6 +31,7 @@
 | [natural-answering](natural-answering-zh.md) | 写作时不跳过术语、比较基准，也不跳过通向结论的那一步 |
 | [readable-code](readable-code-zh.md) | 名字说明它装的是什么；注释说明为什么 |
 | [no-hardcoding](no-hardcoding-zh.md) | 不让列表、路径和阈值写死在代码里 |
+| [count-by-command](count-by-command-zh.md) | 用命令计数，同样的问题得到同样的数字 |
 
 **工作**
 

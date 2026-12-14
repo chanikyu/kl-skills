@@ -25,7 +25,7 @@
 | Llega un mensaje | `wiki-recall` | Adjunta páginas relacionadas de la wiki | — |
 | Llega un mensaje | `skill-match` | Nombra la skill que corresponde a este mensaje | — |
 | Llega un mensaje | `checklist-start` | Dice dónde escribir la lista de comprobación de esta instrucción | — |
-| Llega un mensaje | `prompt-rules` | Adjunta tus propias reglas que piden las palabras del mensaje (`hooks/data/prompt-rules.tsv`); cuando reprochas la respuesta anterior, vuelve a mostrar tus mensajes anteriores tal cual | — |
+| Llega un mensaje | `prompt-rules` | Adjunta tus propias reglas que piden las palabras del mensaje (`hooks/data/prompt-rules.tsv`); cuando preguntas por una cantidad, recuerda contarla con un comando; cuando reprochas la respuesta anterior, vuelve a mostrar tus mensajes anteriores tal cual | — |
 | Una herramienta va a ejecutarse | `tool-guard` | Pregunta antes de commits, pushes, despliegues no pedidos y comandos irreversibles; rechaza `git add -A`, escribir archivos de código cuando se pidió el código en la respuesta y preguntas ya respondidas (`hooks/data/tool-guard.tsv`) | pregunta o rechaza |
 | Se escribe un archivo | `wiki-index-check` | Avisa de una página de la wiki que falta en el índice | — |
 | Se escribe un archivo | `wiki-graph` | Vuelve a dibujar el grafo de la wiki | — |
@@ -34,7 +34,7 @@
 | Se escribe un archivo | `plan-drift` | Revisa el marco del plan y sus desvíos | — |
 | Se ejecuta Bash | `after-bash` | Detecta ediciones de la wiki y commits hechos en la shell | — |
 | Termina la respuesta | `wiki-sync` | Pone el grafo al día, sin importar cómo se editaron las páginas | — |
-| Termina la respuesta | `answer-check` | Revisa la respuesta: preguntas repetidas, el informe de trabajo, la longitud, la redacción, los términos del campo, el idioma de la respuesta, sí o no primero, trabajo aplazado sin preguntar, «hecho» sin comprobar | una vez |
+| Termina la respuesta | `answer-check` | Revisa la respuesta: preguntas repetidas, el informe de trabajo, la longitud, la redacción, los términos del campo, el idioma de la respuesta, sí o no primero, trabajo aplazado sin preguntar, «hecho» sin comprobar, cantidades que no salieron de un comando | una vez |
 | Termina la respuesta | `checklist-check` | Comprueba que todos los puntos de la lista de comprobación estén hechos | una vez |
 
 ## Cuando se devuelve una respuesta

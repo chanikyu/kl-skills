@@ -32,6 +32,7 @@
 | [natural-answering](natural-answering-ko.md) | 용어, 비교 기준, 결론에 이르는 단계를 빼먹지 않고 쓴다 |
 | [readable-code](readable-code-ko.md) | 이름은 담긴 것을 말하고, 주석은 이유를 말한다 |
 | [no-hardcoding](no-hardcoding-ko.md) | 목록, 경로, 임계값(= 판단을 가르는 기준 숫자)을 코드 밖에 둔다 |
+| [count-by-command](count-by-command-ko.md) | 개수는 명령으로 세어, 같은 질문에 같은 값을 답한다 |
 
 **일**
 

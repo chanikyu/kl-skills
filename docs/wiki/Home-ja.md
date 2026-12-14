@@ -30,6 +30,7 @@ Claude Code 用のスキルとフックゲートを、まとめてインスト�
 | [natural-answering](natural-answering-ja.md) | 用語、比較基準、結論への一歩を省かずに書く |
 | [readable-code](readable-code-ja.md) | 名前は中身を表し、コメントは理由を表す |
 | [no-hardcoding](no-hardcoding-ja.md) | リスト、パス、しきい値をコードに書き込まない |
+| [count-by-command](count-by-command-ja.md) | 個数はコマンドで数え、同じ質問には同じ数を答える |
 
 **作業**
 

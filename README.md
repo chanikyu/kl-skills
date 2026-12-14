@@ -27,7 +27,7 @@ kl-skills keeps what Claude learns in a wiki and brings it back later. The rules
 
 | Included | Count | What it does |
 | --- | --: | --- |
-| Skills | 10 | Wiki, plain answers, code rules, checklists, planning, debugging, research |
+| Skills | 11 | Wiki, plain answers, code rules, counting, checklists, planning, debugging, research |
 | Hook gates | 14 | Skill matching, checklists, answer checks, wiki upkeep, prose and code checks |
 
 <br />
@@ -70,6 +70,7 @@ Each name opens its wiki page: when it applies, what to say, and what it does.
 | [`natural-answering`](https://github.com/chanikyu/kl-skills/wiki/natural-answering) | Writes without skipping terms, baselines or the step to the conclusion |
 | [`readable-code`](https://github.com/chanikyu/kl-skills/wiki/readable-code) | Names say what they hold; comments say why |
 | [`no-hardcoding`](https://github.com/chanikyu/kl-skills/wiki/no-hardcoding) | Keeps lists, paths and thresholds out of the code |
+| [`count-by-command`](https://github.com/chanikyu/kl-skills/wiki/count-by-command) | Counts with a command, so the same question gets the same number |
 | [`task-checklist`](https://github.com/chanikyu/kl-skills/wiki/task-checklist) | Turns every instruction into a checklist and finishes only when every item is done |
 | [`planner`](https://github.com/chanikyu/kl-skills/wiki/planner) | Plans by field and horizon, and flags work that drifts from the plan |
 | [`pipeline-debug`](https://github.com/chanikyu/kl-skills/wiki/pipeline-debug) | Finds the first stage that went wrong, not the line that failed |
@@ -104,6 +105,7 @@ When a gate sends an answer back, Claude Code shows `Stop hook feedback:` with t
 
 ## What's new
 
+- **0.27** — counts come from commands: `answer-check` sends back a count that came out of no command, file or message (`count-by-command`)
 - **0.26** — your corrections as hooks: `tool-guard` asks before commits, pushes, deploys you did not ask for and before irreversible commands, and refuses `git add -A` and code files when you asked for code in the reply; `prompt-rules` attaches your own rules when a message calls for them; `answer-check` sends back English answers to a Korean speaker, yes/no questions without a yes or no first, and work put off without asking
 - **0.25** — money in answers: `answer-check` blocks an answer that asks to go ahead with a cost but never says whether that money is actually charged (`data/charge-words.txt`)
 - **0.24** — more languages, new names only: `code-check` also reads TypeScript, Rust, Swift, Go and more (`data/languages.json`) and points only at names not in the last commit; `task-checklist` asks first when a request reads two ways and ends each item with `→ check:`

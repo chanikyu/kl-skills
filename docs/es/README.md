@@ -27,7 +27,7 @@ kl-skills guarda lo que Claude aprende en una wiki y lo recupera más tarde. Las
 
 | Incluye | Cantidad | Qué hace |
 | --- | --: | --- |
-| Skills | 10 | Wiki, respuestas claras, reglas de código, listas de comprobación, planificación, depuración, investigación |
+| Skills | 11 | Wiki, respuestas claras, reglas de código, recuentos, listas de comprobación, planificación, depuración, investigación |
 | Hook gates | 14 | Elegir la skill, listas de comprobación, revisión de respuestas, mantenimiento de la wiki, revisión de textos y código |
 
 <br />
@@ -70,6 +70,7 @@ Cada nombre abre su página de la wiki: cuándo se aplica, qué decir y qué hac
 | [`natural-answering`](https://github.com/chanikyu/kl-skills/wiki/natural-answering-es) | Escribe sin saltarse términos, puntos de comparación ni el paso hasta la conclusión |
 | [`readable-code`](https://github.com/chanikyu/kl-skills/wiki/readable-code-es) | Los nombres dicen qué contienen; los comentarios, por qué |
 | [`no-hardcoding`](https://github.com/chanikyu/kl-skills/wiki/no-hardcoding-es) | Mantiene listas, rutas y umbrales fuera del código |
+| [`count-by-command`](https://github.com/chanikyu/kl-skills/wiki/count-by-command-es) | Cuenta con un comando, así la misma pregunta recibe el mismo número |
 | [`task-checklist`](https://github.com/chanikyu/kl-skills/wiki/task-checklist-es) | Convierte cada instrucción en una lista de comprobación y solo termina cuando todos los puntos están hechos |
 | [`planner`](https://github.com/chanikyu/kl-skills/wiki/planner-es) | Planifica según el campo y el horizonte, y avisa del trabajo que se desvía del plan |
 | [`pipeline-debug`](https://github.com/chanikyu/kl-skills/wiki/pipeline-debug-es) | Busca la primera etapa que salió mal, no la línea que falló |
@@ -104,6 +105,7 @@ Cuando un gate devuelve una respuesta, Claude Code muestra `Stop hook feedback:`
 
 ## Novedades
 
+- **0.27** — los recuentos salen de comandos: `answer-check` devuelve una cantidad que no está en ningún comando, archivo o mensaje tuyo (`count-by-command`)
 - **0.26** — tus correcciones como hooks: `tool-guard` pregunta antes de commits, pushes y despliegues que no pediste y antes de comandos irreversibles, y rechaza `git add -A` y escribir archivos de código cuando pediste el código en la respuesta; `prompt-rules` adjunta tus reglas cuando un mensaje las pide; `answer-check` devuelve respuestas en inglés a quien escribe en coreano, preguntas de sí o no sin un sí o un no primero y trabajo aplazado sin preguntar
 - **0.25** — importes en las respuestas: `answer-check` frena una respuesta que pide seguir adelante con un coste sin decir si ese dinero se cobra de verdad (`data/charge-words.txt`)
 - **0.24** — más lenguajes y solo nombres nuevos: `code-check` también lee TypeScript, Rust, Swift, Go y más (`data/languages.json`) y solo señala nombres que no estaban en el último commit; `task-checklist` pregunta primero si algo se entiende de dos maneras y termina cada punto con `→ comprobar:`

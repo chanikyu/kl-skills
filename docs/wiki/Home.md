@@ -31,6 +31,7 @@ gates check that it was done; the wiki keeps what was learned.
 | [natural-answering](natural-answering.md) | Writes without skipping terms, baselines or the step to the conclusion |
 | [readable-code](readable-code.md) | Names say what they hold; comments say why |
 | [no-hardcoding](no-hardcoding.md) | Keeps lists, paths and thresholds out of the code |
+| [count-by-command](count-by-command.md) | Counts with a command, so the same question gets the same number |
 
 **Work**
 

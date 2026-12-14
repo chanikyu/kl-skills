@@ -25,7 +25,7 @@ import json, sys
 human = {"origin": {"kind": "human"}}
 rows = [
     ("user", "뭐가 문제길래 고쳐야 해?", human),
-    ("assistant", "모호한 이름이 51건입니다.", {}),
+    ("assistant", "모호한 이름이 많아서입니다.", {}),   # 개수를 쓰면 개수 규칙에도 걸린다
     ("user", "<system-reminder>무엇을 지켜야 하나?</system-reminder>", {}),
     ("user", "뭔 소리인지 모르겠다니까???", human),
     ("assistant", "이름이 뜻을 안 알려줘서입니다.", {}),

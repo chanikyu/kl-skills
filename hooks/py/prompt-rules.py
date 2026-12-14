@@ -10,7 +10,9 @@ mistake log grew to 94 lines that way (2026-09 to 2026-11). This gate reads each
      replays the person's earlier messages word for word, so the model re-reads what was
      actually asked instead of defending what it did. From the second scolding in a session
      it also says: stop, report the cause and the fix, and resume only when approved;
-  3. writes the session state the tool gates read (_rules.state_path): the message, whether
+  3. says to count with a command when the message asks for a count, with the same phrases the
+     counting rule of answer-check uses (_counts.py);
+  4. writes the session state the tool gates read (_rules.state_path): the message, whether
      the person writes Korean, and whether code was asked for in the reply. A Bash call cannot
      afford to read a 56 MB transcript; this gate sees the message directly.
 
@@ -118,6 +120,11 @@ def main():
     if state.get("code_reply") and code_reply_switch(prompt) == "on":
         notes.append("prompt-rules: 코드를 답글로 달라는 요청이다. 답글에 코드 블록으로 쓰고(줄은 짧게, 주석은 따로 줄),"
                      " 파일·%%writefile·시험 스크립트를 만들지 않는다. 확인이 필요하면 '돌려서 확인할까요' 를 먼저 묻는다.")
+    # 답을 쓴 뒤 막히면 한 번 더 써야 한다. 개수를 묻는 순간에 일러 두면 그 한 번을 아낀다(_counts.py 와 같은 말투 목록)
+    if found("count-question", prompt):
+        notes.append("prompt-rules: 개수를 묻는 말이다. 기억이나 눈대중으로 답하지 말고 지금 명령으로 세어, 값과 함께 무엇을"
+                     " 어떤 조건으로 셌는지 말한다. 합계·차이도 명령으로 계산한다. 셀 수 없으면 '어림' 이라고 밝힌다"
+                     " (방법: kl-skills:count-by-command).")
     if notes:
         tell_model("UserPromptSubmit", "\n".join(notes))
     return 0

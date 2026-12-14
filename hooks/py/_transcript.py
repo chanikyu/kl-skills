@@ -88,8 +88,11 @@ def classify_line(line):
     except ValueError:
         return None
     # 줄이 JSON 이어도 객체가 아닐 수 있다(null, 목록). 그런 줄은 사건이 아니라 건너뛴다.
-    if not isinstance(entry, dict):
-        return None
+    return classify_entry(entry) if isinstance(entry, dict) else None
+
+
+def classify_entry(entry):
+    """이미 해석한 기록 한 줄(객체)을 (역할, 글) 로. 뜻은 classify_line 과 같다."""
     item = codex_item(entry)
     if item is not None:
         return codex_turn(item)
@@ -203,6 +206,71 @@ def turn_events(transcript_path, max_bytes=None):
             elif block.get("type") == "tool_result":
                 events.append(("tool_result", None))
     return events
+
+
+def result_text(block):
+    """tool_result 블록의 글. 글자열이거나 글 조각 목록이다(그림 조각은 글이 없다)."""
+    content = block.get("content")
+    if isinstance(content, str):
+        return content
+    return "\n".join(part["text"] for part in (content if isinstance(content, list) else [])
+                     if isinstance(part, dict) and isinstance(part.get("text"), str))
+
+
+def iter_turns_with_outputs(transcript_path):
+    """턴마다 (사람 메시지, 그 턴의 답 글 전부, 모델이 받아 본 것 [(도구 이름, 글)]) 을 차례로 낸다.
+
+    하위 작업자의 보고 같은 기계 글도 받아 본 것이다 — 도구 이름 자리는 빈 글이다. 한 턴씩 흘려 읽는다:
+    기록 전체를 들고 있으면 459 MB 기록에서 메모리를 1 GB 넘게 더 썼다(2026-12-14). 못 읽으면 아무것도 안 낸다.
+    """
+    prompt, answers, outputs, names = None, [], [], {}
+    try:
+        with open(transcript_path, encoding="utf-8", errors="replace") as handle:
+            for line in handle:
+                # 훅 실행 기록 같은 줄이 기록의 대부분이다. 말이나 도구 결과가 있을 수 없는 줄은 해석하지 않는다
+                if '"role"' not in line and "item_completed" not in line:
+                    continue
+                try:
+                    entry = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(entry, dict):
+                    continue
+                said = classify_entry(entry)
+                if said and said[0] == "user":
+                    if prompt is not None:
+                        yield prompt, answers, outputs
+                    prompt, answers, outputs, names = said[1], [], [], {}
+                    continue
+                if said and said[0] == "assistant":
+                    answers.append(said[1])
+                elif said:
+                    outputs.append(("", said[1]))
+                outputs.extend(_received(entry, names))
+    except (OSError, TypeError, ValueError):
+        return
+    if prompt is not None:
+        yield prompt, answers, outputs
+
+
+def _received(entry, names):
+    """기록 한 줄에서 도구가 돌려준 것 [(도구 이름, 글)]. names 에 {호출 id: 도구 이름} 을 쌓아 가며 이름을 찾는다."""
+    item = codex_item(entry)
+    if item is not None:
+        # 명령은 글로, MCP 도구(result)와 웹 검색(results)은 묶음으로 남는다. 글자열 result 는 그림 자료라 뺀다
+        received = [item["aggregated_output"]] if isinstance(item.get("aggregated_output"), str) else []
+        received += [json.dumps(item[key], ensure_ascii=False) for key in ("result", "results")
+                     if isinstance(item.get(key), (dict, list))]
+        return [("Bash", text) for text in received]
+    message = entry.get("message")
+    content = message.get("content") if isinstance(message, dict) else None
+    received = []
+    for block in content if isinstance(content, list) else []:
+        if isinstance(block, dict) and block.get("type") == "tool_use":
+            names[block.get("id")] = block.get("name", "")
+        elif isinstance(block, dict) and block.get("type") == "tool_result":
+            received.append((names.get(block.get("tool_use_id"), ""), result_text(block)))
+    return received
 
 
 def last_answer(transcript_path, max_bytes=None):

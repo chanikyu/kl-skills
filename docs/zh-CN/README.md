@@ -27,7 +27,7 @@ kl-skills 把 Claude 学到的东西记在 wiki 里，并在之后的对话中�
 
 | 包含 | 数量 | 作用 |
 | --- | --: | --- |
-| 技能 | 10 | wiki、通俗回答、代码规则、清单、规划、调试、文献调研 |
+| 技能 | 11 | wiki、通俗回答、代码规则、计数、清单、规划、调试、文献调研 |
 | 钩子检查 | 14 | 技能提示、清单、回答检查、wiki 维护、文字与代码检查 |
 
 <br />
@@ -70,6 +70,7 @@ KL-SKILLS GATES v<version> — loaded, 14 rules enforced
 | [`natural-answering`](https://github.com/chanikyu/kl-skills/wiki/natural-answering-zh) | 写作时不跳过术语、比较基准，也不跳过通向结论的那一步 |
 | [`readable-code`](https://github.com/chanikyu/kl-skills/wiki/readable-code-zh) | 名字说明它装的是什么；注释说明为什么 |
 | [`no-hardcoding`](https://github.com/chanikyu/kl-skills/wiki/no-hardcoding-zh) | 不让列表、路径和阈值写死在代码里 |
+| [`count-by-command`](https://github.com/chanikyu/kl-skills/wiki/count-by-command-zh) | 用命令计数，同样的问题得到同样的数字 |
 | [`task-checklist`](https://github.com/chanikyu/kl-skills/wiki/task-checklist-zh) | 把每条指令变成清单，只有每一项都完成才结束 |
 | [`planner`](https://github.com/chanikyu/kl-skills/wiki/planner-zh) | 按领域和时间跨度做计划，并标出偏离计划的工作 |
 | [`pipeline-debug`](https://github.com/chanikyu/kl-skills/wiki/pipeline-debug-zh) | 找出第一个出错的阶段，而不是报错的那一行 |
@@ -104,6 +105,7 @@ KL-SKILLS GATES v<version> — loaded, 14 rules enforced
 
 ## 更新记录
 
+- **0.27** — 数量来自命令：回答里的数量如果不在任何命令输出、文件或你的消息里，`answer-check` 会退回（`count-by-command`）
 - **0.26** — 把纠正变成钩子：`tool-guard` 对你没要求的提交、推送、部署和难以撤销的命令先询问，并拒绝 `git add -A` 以及你要在回答里看代码时写代码文件；`prompt-rules` 附上消息触发的你自己的规则；`answer-check` 退回写给韩语用户的英文回答、不先答是或否的回答、未经询问就推迟的工作
 - **0.25** — 回答里的金额：回答报出金额并询问是否继续，却没说明这笔钱是否真的会被收取时，`answer-check` 会拦下（`data/charge-words.txt`）
 - **0.24** — 更多语言、只看新名称：`code-check` 也读 TypeScript、Rust、Swift、Go 等（`data/languages.json`），只指出上次提交中没有的名称；`task-checklist` 遇到两种理解时先问，每一项后面写 `→ 确认：`
